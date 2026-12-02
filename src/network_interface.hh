@@ -6,6 +6,17 @@
 #include "ethernet_frame.hh"
 #include "ipv4_datagram.hh"
 
+#include <cstdint>
+#include <map>
+#include <unordered_map>
+#include <vector>
+// NetworkInterface 的 private 区域
+struct ArpEntry
+{
+  EthernetAddress ethernet_address;
+  uint64_t created_at_ms;
+};
+
 // A "network interface" that connects IP (the internet layer, or network layer)
 // with Ethernet (the network access layer, or link layer).
 
@@ -68,11 +79,13 @@ public:
 private:
   // Human-readable name of the interface
   std::string name_;
-
+  std::map<uint32_t, ArpEntry> arp_table_ {};
+  std::unordered_map<uint32_t, uint64_t> arp_request_times_ {};
+  uint64_t elapsed_ms_ = 0;
   // The physical output port (+ a helper function `transmit` that uses it to send an Ethernet frame)
   std::shared_ptr<OutputPort> port_;
   void transmit( const EthernetFrame& frame ) const { port_->transmit( *this, frame ); }
-
+  std::unordered_map<uint32_t, std::queue<InternetDatagram>> pending_datagrams_ {};
   // Ethernet (known as hardware, network-access-layer, or link-layer) address of the interface
   EthernetAddress ethernet_address_;
 
