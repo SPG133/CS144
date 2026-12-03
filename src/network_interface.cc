@@ -71,7 +71,11 @@ void NetworkInterface::send_datagram( const InternetDatagram& dgram, const Addre
       }
     }
 
-    pending_datagrams_[next_hop.ipv4_numeric()].push( dgram );
+    if ( arp_table_.contains( next_hop.ipv4_numeric() ) ) {
+      send_datagram( dgram, next_hop );
+    } else {
+      pending_datagrams_[next_hop.ipv4_numeric()].push( dgram );
+    }
   }
   //(void)dgram;
   //(void)next_hop;

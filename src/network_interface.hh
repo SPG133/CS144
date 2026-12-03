@@ -88,9 +88,8 @@ private:
   std::unordered_map<uint32_t, std::queue<InternetDatagram>> pending_datagrams_ {};
   // Ethernet (known as hardware, network-access-layer, or link-layer) address of the interface
   EthernetAddress ethernet_address_;
-
-  // IP (known as internet-layer or network-layer) address of the interface
   Address ip_address_;
+  // IP (known as internet-layer or network-layer) address of the interface
 
   // Datagrams that have been received
   std::queue<InternetDatagram> datagrams_received_ {};
